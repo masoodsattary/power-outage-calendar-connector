@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'unsafe-inline'; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>تقویم خاموشی</title>
+<style>
+:root{color-scheme:light;--ink:#172e37;--muted:#4e6469;--green:#145846;--line:#d6e2dc;--paper:#edf3ef;--focus:#2c7965}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
+header{background:#142d36;color:white}
+.head{max-width:660px;margin:auto;padding:21px 19px 17px}
+h1{font-size:27px;line-height:1.45;margin:0}
+header p{font-size:14px;color:#d4e4df;margin:4px 0 11px}
+nav{display:flex;gap:6px;border-bottom:1px solid #53676b}
+nav button{background:transparent;color:#d4e4df;border-radius:8px 8px 0 0;padding-inline:12px;border-bottom:3px solid transparent}
+nav button[aria-current="page"]{color:white;background:#ffffff16;border-bottom-color:#94d9b8}
+main{width:min(100%,660px);padding:16px 16px 32px;margin:auto}
+section{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 9px}
+.guide ol{margin:0;padding-inline-start:24px}
+.guide li+li{margin-top:7px}
+.guide p{margin:12px 0 0}
+textarea,input,select,button{font:inherit}
+textarea,input[type=text],select{width:100%;border:1px solid #aebfb7;border-radius:10px;padding:10px;background:white;color:var(--ink);font-size:16px}
+textarea{min-height:108px;resize:vertical;display:block}
+button{border:0;border-radius:10px;padding:8px 14px;min-height:46px;font-weight:bold;cursor:pointer}
+.primary{color:white;background:var(--green)}
+.secondary{background:#e5efea;color:#174e3e}
+.subtle{background:transparent;color:#843c35}
+.actions{display:flex;gap:7px;align-items:center;margin-top:10px}
+.result-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.count{font-size:13px;color:var(--muted)}
+.status{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.status.error{color:#8f2d20}
+.field{display:block;font-size:14px;margin:6px 0 10px}
+.place{border:1px solid var(--line);padding:11px;border-radius:12px;margin:9px 0}
+.place-title{font-size:14px;font-weight:bold;display:block;margin-bottom:6px}
+.place-choices{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.toggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px}
+.toggle input{width:19px;height:19px;accent-color:var(--green)}
+.color-label{font-size:14px;display:flex;align-items:center;gap:7px}
+.swatches{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.swatch{width:39px;height:42px;padding:5px;display:grid;place-items:center;background:transparent;border:2px solid transparent}
+.swatch span,.color-dot{width:20px;height:20px;border-radius:50%;border:1px solid #0003;display:block;flex:none}
+.swatch[aria-pressed=true]{border-color:#496b62}
+.item{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:12px 1fr;column-gap:9px;align-items:start}
+.item .color-dot{margin-top:7px;width:11px;height:11px}
+.item strong{display:block;font-size:15px}
+.item small{color:var(--muted);display:block;font-size:13px}
+.item .disabled{color:#734508}
+#add{width:100%;margin-top:8px}
+button:disabled{opacity:.55;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+</style>
+<script defer src="parser.js"></script>
+<script defer src="screen.js"></script>
+</head>
+<body>
+<header><div class="head"><h1>تقویم خاموشی</h1><p>ثبت برنامهٔ برق من در تقویم گوشی</p>
+<nav aria-label="بخش‌ها"><button id="open-import" aria-current="page" type="button">ورود پیام‌ها</button><button id="open-places" type="button">ویرایش محل‌ها</button><button id="open-guide" type="button">راهنما</button></nav>
+</div></header>
+<main>
+<div id="import-view">
+<section>
+<h2><label for="message">پیام‌های برق من</label></h2>
+<textarea id="message" maxlength="160000" placeholder="پیام‌های کپی‌شده از بله را اینجا بچسبانید"></textarea>
+<div class="actions"><button id="review" class="secondary" type="button">بررسی پیام‌ها</button><button id="clear" class="subtle" type="button" disabled>پاک کردن</button></div>
+<p id="input-status" class="status" role="status" hidden></p>
+</section>
+<section id="preview" hidden>
+<div class="result-head"><h2>بازه‌های خاموشی</h2><span id="event-count" class="count"></span></div>
+<label id="calendar-field" class="field" hidden>تقویم مقصد<select id="calendar"></select></label>
+<div id="new-places"></div>
+<div id="events"></div>
+<button id="add" class="primary" type="button">افزودن همه به تقویم</button>
+<p id="save-status" class="status" role="status" hidden></p>
+</section>
+</div>
+<section id="places-view" hidden>
+<h2>ویرایش محل‌ها</h2>
+<p id="places-empty" class="status">بعد از ورود پیام‌ها، محل‌های ذخیره‌شده اینجا نمایش داده می‌شوند.</p>
+<div id="saved-places"></div>
+</section>
+<section id="guide-view" class="guide" hidden>
+<h2>راهنمای تقویم خاموشی</h2>
+<ol>
+<li>در بله، یک یا چند پیام <strong>برق من</strong> را انتخاب و کپی کنید.</li>
+<li>در <strong>ورود پیام‌ها</strong> متن را بچسبانید و <strong>بررسی پیام‌ها</strong> را بزنید.</li>
+<li>برای هر محل تازه نامی مثل «خانه» یا «دفتر» بنویسید. می‌توانید رنگ رویداد و گزینهٔ <strong>افزودن به تقویم</strong> را برای هر محل تنظیم کنید.</li>
+<li>بازه‌ها را بررسی کنید و <strong>افزودن همه به تقویم</strong> را بزنید. بار اول، اجازهٔ دسترسی بدهید و تقویم مقصد را انتخاب کنید.</li>
+</ol>
+<p class="status">برای تغییر نام، رنگ یا ثبت هر محل، به <strong>ویرایش محل‌ها</strong> بروید. محل‌های «فقط نمایش» در فهرست می‌آیند و در تقویم ثبت نمی‌شوند.</p>
+<p class="status">پس از کپی پیام‌ها، برنامه آفلاین کار می‌کند. بازه‌های تکراری کنار گذاشته می‌شوند.</p>
+</section>
+</main>
+</body>
+</html>
