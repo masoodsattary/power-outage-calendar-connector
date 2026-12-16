@@ -1,0 +1,7 @@
+/build/
+*.jks
+*.keystore
+*.idsig
+signing-password
+.env
+local.properties
